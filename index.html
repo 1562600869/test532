@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歌单管理工具</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    color: white;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+}
+
+@media (max-width: 900px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    color: #667eea;
+    margin-bottom: 16px;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 60px;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.star {
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #ddd;
+    transition: color 0.2s, transform 0.1s;
+    user-select: none;
+}
+
+.star:hover,
+.star.active {
+    color: #ffc107;
+    transform: scale(1.1);
+}
+
+.star:hover ~ .star {
+    color: #ddd;
+}
+
+.btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    width: 100%;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.btn-secondary:hover {
+    box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    width: auto;
+}
+
+.toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.toolbar-item {
+    flex: 1;
+    min-width: 150px;
+}
+
+.toolbar-item label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: 500;
+}
+
+.toolbar-item select,
+.toolbar-item button {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: white;
+    cursor: pointer;
+}
+
+.toolbar-item button {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+
+.song-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.song-item {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 16px;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.song-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transform: translateX(4px);
+}
+
+.song-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.song-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.song-artist {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.song-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.song-info span {
+    background: #f0f0f0;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.genre-tag {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%) !important;
+    color: #555 !important;
+}
+
+.rating-display {
+    color: #ffc107;
+    font-size: 1rem;
+    letter-spacing: 2px;
+}
+
+.song-note {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #fffbe6;
+    border-left: 3px solid #ffc107;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 16px;
+    background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    border-radius: 12px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #667eea;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 4px;
+}
+
+.genre-bar {
+    margin-bottom: 8px;
+}
+
+.genre-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    color: #555;
+}
+
+.genre-bar-progress {
+    height: 8px;
+    background: #f0f0f0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.genre-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.recommend-card {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.recommend-card h3 {
+    color: #c0392b;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.recommend-song {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.recommend-artist {
+    color: #666;
+    margin-top: 4px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+.empty-state p {
+    margin-top: 8px;
+}
+
+.delete-btn {
+    margin-left: auto;
+}
+
+.song-main {
+    flex: 1;
+}
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+    
+    .card {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🎵 我的歌单</h1>
+    
+    <div class="main-grid">
+        <div class="left-col">
+            <div class="card">
+                <h2>➕ 添加歌曲</h2>
+                <form id="songForm">
+                    <div class="form-group">
+                        <label for="title">歌名 *</label>
+                        <input type="text" id="title" placeholder="输入歌曲名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="artist">歌手</label>
+                        <input type="text" id="artist" placeholder="输入歌手名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="album">专辑</label>
+                        <input type="text" id="album" placeholder="输入专辑名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="genre">风格标签</label>
+                        <input type="text" id="genre" placeholder="多个标签用逗号分隔，如：摇滚,流行,古典" list="genreList">
+                        <datalist id="genreList"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>评分</label>
+                        <div class="rating-stars" id="ratingStars">
+                            <span class="star" data-rating="1">★</span>
+                            <span class="star" data-rating="2">★</span>
+                            <span class="star" data-rating="3">★</span>
+                            <span class="star" data-rating="4">★</span>
+                            <span class="star" data-rating="5">★</span>
+                        </div>
+                        <input type="hidden" id="rating" value="">
+                    </div>
+                    <div class="form-group">
+                        <label for="note">备注</label>
+                        <textarea id="note" placeholder="添加备注信息..."></textarea>
+                    </div>
+                    <button type="submit" class="btn">添加到歌单</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📊 统计信息</h2>
+                <div id="statsContainer">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalCount">0</div>
+                            <div class="stat-label">总曲目</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avgRating">0</div>
+                            <div class="stat-label">平均评分</div>
+                        </div>
+                    </div>
+                    <div id="genreStats"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🎲 随机推荐</h2>
+                <button class="btn btn-secondary" id="recommendBtn">给我推荐一首</button>
+                <div id="recommendResult" style="margin-top: 16px;"></div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="card">
+                <h2>📋 歌曲列表</h2>
+                <div class="toolbar">
+                    <div class="toolbar-item">
+                        <label>风格过滤</label>
+                        <select id="genreFilter">
+                            <option value="">全部风格</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-item">
+                        <label>排序方式</label>
+                        <select id="sortSelect">
+                            <option value="newest">最新添加</option>
+                            <option value="rating">评分从高到低</option>
+                            <option value="rating_asc">评分从低到高</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="song-list" id="songList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE = '/api';
+let currentRating = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    initRatingStars();
+    loadSongs();
+    loadStats();
+    loadGenres();
+    setupForm();
+    setupFilters();
+    setupRecommend();
+});
+
+function initRatingStars() {
+    const stars = document.querySelectorAll('#ratingStars .star');
+    stars.forEach(star => {
+        star.addEventListener('click', () => {
+            const rating = parseInt(star.dataset.rating);
+            if (currentRating === rating) {
+                currentRating = null;
+                stars.forEach(s => s.classList.remove('active'));
+            } else {
+                currentRating = rating;
+                stars.forEach(s => s.classList.remove('active'));
+                for (let i = 0; i < rating; i++) {
+                    stars[i].classList.add('active');
+                }
+            }
+            document.getElementById('rating').value = currentRating || '';
+        });
+
+        star.addEventListener('mouseenter', () => {
+            const rating = parseInt(star.dataset.rating);
+            stars.forEach(s => s.classList.remove('active'));
+            for (let i = 0; i < rating; i++) {
+                stars[i].classList.add('active');
+            }
+        });
+    });
+
+    document.getElementById('ratingStars').addEventListener('mouseleave', () => {
+        stars.forEach(s => s.classList.remove('active'));
+        if (currentRating) {
+            for (let i = 0; i < currentRating; i++) {
+                stars[i].classList.add('active');
+            }
+        }
+    });
+}
+
+function setupForm() {
+    const form = document.getElementById('songForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const data = {
+            title: document.getElementById('title').value,
+            artist: document.getElementById('artist').value,
+            album: document.getElementById('album').value,
+            genre: document.getElementById('genre').value,
+            note: document.getElementById('note').value
+        };
+        
+        if (currentRating) {
+            data.rating = currentRating;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/songs`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                form.reset();
+                currentRating = null;
+                document.querySelectorAll('#ratingStars .star').forEach(s => s.classList.remove('active'));
+                document.getElementById('rating').value = '';
+                loadSongs();
+                loadStats();
+                loadGenres();
+            } else {
+                const error = await response.json();
+                alert(error.error || '添加失败');
+            }
+        } catch (err) {
+            console.error('Error:', err);
+            alert('网络错误，请重试');
+        }
+    });
+}
+
+function setupFilters() {
+    document.getElementById('genreFilter').addEventListener('change', loadSongs);
+    document.getElementById('sortSelect').addEventListener('change', loadSongs);
+}
+
+function setupRecommend() {
+    document.getElementById('recommendBtn').addEventListener('click', async () => {
+        try {
+            const response = await fetch(`${API_BASE}/recommend`);
+            const result = await response.json();
+            const container = document.getElementById('recommendResult');
+            
+            if (!result.song) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 20px;">
+                        <strong>暂无推荐</strong>
+                        <p>${escapeHtml(result.message)}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const song = result.song;
+            container.innerHTML = `
+                <div class="recommend-card">
+                    <h3>✨ 为你推荐</h3>
+                    <div class="recommend-song">${escapeHtml(song.title)}</div>
+                    ${song.artist ? `<div class="recommend-artist">${escapeHtml(song.artist)}</div>` : ''}
+                    ${song.album ? `<div style="font-size: 0.85rem; color: #888; margin-top: 4px;">专辑：${escapeHtml(song.album)}</div>` : ''}
+                    <div style="margin-top: 8px;">
+                        <span class="rating-display">${'★'.repeat(song.rating || 0)}${'☆'.repeat(5 - (song.rating || 0))}</span>
+                    </div>
+                    ${song.genre ? `<span class="genre-tag" style="display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem;">${escapeHtml(song.genre)}</span>` : ''}
+                </div>
+            `;
+        } catch (err) {
+            console.error('Error:', err);
+        }
+    });
+}
+
+async function loadSongs() {
+    const genre = document.getElementById('genreFilter').value;
+    const sort = document.getElementById('sortSelect').value;
+    
+    let sortParam = '';
+    if (sort === 'rating') sortParam = 'rating';
+    else if (sort === 'rating_asc') sortParam = 'rating_asc';
+
+    const params = new URLSearchParams();
+    if (genre) params.append('genre', genre);
+    if (sortParam) params.append('sort', sortParam);
+
+    try {
+        const response = await fetch(`${API_BASE}/songs?${params.toString()}`);
+        const songs = await response.json();
+        renderSongs(songs);
+    } catch (err) {
+        console.error('Error:', err);
+    }
+}
+
+function renderSongs(songs) {
+    const container = document.getElementById('songList');
+    
+    if (!songs.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <strong>暂无歌曲</strong>
+                <p>点击左侧添加第一首歌曲吧</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = songs.map(song => `
+        <div class="song-item" data-id="${song.id}">
+            <div class="song-header">
+                <div class="song-main">
+                    <div class="song-title">${escapeHtml(song.title)}</div>
+                    ${song.artist ? `<div class="song-artist">${escapeHtml(song.artist)}</div>` : ''}
+                </div>
+                <button class="btn btn-danger delete-btn" onclick="deleteSong(${song.id})">删除</button>
+            </div>
+            <div class="song-info">
+                ${song.album ? `<span>💿 ${escapeHtml(song.album)}</span>` : ''}
+                ${song.genre ? `<span class="genre-tag">🏷️ ${escapeHtml(song.genre)}</span>` : ''}
+                ${song.rating ? `<span class="rating-display">${'★'.repeat(song.rating)}${'☆'.repeat(5 - song.rating)}</span>` : ''}
+            </div>
+            ${song.note ? `<div class="song-note">${escapeHtml(song.note)}</div>` : ''}
+        </div>
+    `).join('');
+}
+
+async function deleteSong(id) {
+    if (!confirm('确定要删除这首歌曲吗？')) return;
+    
+    try {
+        const response = await fetch(`${API_BASE}/songs/delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
+
+        if (response.ok) {
+            loadSongs();
+            loadStats();
+            loadGenres();
+        }
+    } catch (err) {
+        console.error('Error:', err);
+    }
+}
+
+async function loadStats() {
+    try {
+        const response = await fetch(`${API_BASE}/stats`);
+        const stats = await response.json();
+        
+        document.getElementById('totalCount').textContent = stats.total;
+        document.getElementById('avgRating').textContent = stats.avg_rating;
+
+        const genreContainer = document.getElementById('genreStats');
+        if (stats.genre_dist.length === 0) {
+            genreContainer.innerHTML = '<p style="color: #999; text-align: center; font-size: 0.9rem;">暂无风格数据</p>';
+            return;
+        }
+
+        const maxCount = Math.max(...stats.genre_dist.map(g => g.count));
+        genreContainer.innerHTML = `
+            <h4 style="margin-bottom: 12px; color: #555; font-size: 0.95rem;">风格分布</h4>
+            ${stats.genre_dist.map(g => `
+                <div class="genre-bar">
+                    <div class="genre-bar-label">
+                        <span>${escapeHtml(g.genre)}</span>
+                        <span>${g.count} 首</span>
+                    </div>
+                    <div class="genre-bar-progress">
+                        <div class="genre-bar-fill" style="width: ${(g.count / maxCount) * 100}%"></div>
+                    </div>
+                </div>
+            `).join('')}
+        `;
+    } catch (err) {
+        console.error('Error:', err);
+    }
+}
+
+async function loadGenres() {
+    try {
+        const response = await fetch(`${API_BASE}/genres`);
+        const genres = await response.json();
+        
+        const datalist = document.getElementById('genreList');
+        datalist.innerHTML = genres.map(g => `<option value="${escapeHtml(g)}">`).join('');
+
+        const select = document.getElementById('genreFilter');
+        const currentValue = select.value;
+        select.innerHTML = '<option value="">全部风格</option>' + 
+            genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        select.value = currentValue;
+    } catch (err) {
+        console.error('Error:', err);
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+</body>
+</html>
